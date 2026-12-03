@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using LearningActivity.Models;
+using Microsoft.AspNetCore.Mvc.Filters;
 using System.Collections.Generic;
 
 namespace LearningActivity.Controllers
@@ -28,7 +29,16 @@ namespace LearningActivity.Controllers
                 CurrentCourses = _courses,
             };
         }
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("LoggedInUser")))
+            {
+                context.Result = RedirectToAction("Login", "Account");
+            }
 
+            base.OnActionExecuting(context);
+        }
+        
         public IActionResult Index()
         {
             var student = GetStudentProfile();
@@ -43,7 +53,7 @@ namespace LearningActivity.Controllers
             return View(student.CurrentCourses);
         }
 
-        
+
 
         [HttpGet]
         public IActionResult AddCourse()
